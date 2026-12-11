@@ -1,42 +1,46 @@
 import Link from "next/link";
-import Tunnel from "./motion/Tunnel";
-import { arrow, beak, pattern } from "@/lib/visuals";
 import { disciplines, site } from "@/lib/site";
 
+const RING = "LET’S START A CONVERSATION • SOUND • IMAGES • ";
+
+/** Contact: a big record button with text turning around it. */
 export default function Footer() {
   return (
-    <>
-      <footer className="foot" id="contact">
-        <Tunnel n={22} seed={29} speed={90} />
-        <div className="wrap center">
-          <span className="eyebrow" dangerouslySetInnerHTML={{ __html: `${beak} Contact` }} />
-          <h2 data-reveal="blur">Let’s start a<br />conversation.</h2>
-          <div className="who" data-reveal="up">
-            Got a station to brand or an event to capture? Drop us a line and we’ll get back to you. Real people, no ticket numbers.
-          </div>
-          <div className="actions" data-reveal="scale">
-            <a className="btn white" href={`mailto:${site.email}`}>Send an e-mail <span className="go" dangerouslySetInnerHTML={{ __html: arrow }} /></a>
-          </div>
-          <div className="next" data-stagger="up">
-            <div><small>01</small><b>You reach out</b><span>A short e-mail about your station, event or idea is enough.</span></div>
-            <div><small>02</small><b>We think along</b><span>We reply with honest advice and a clear next step.</span></div>
-            <div><small>03</small><b>We get to work</b><span>Once it clicks, we turn the plan into sound and images.</span></div>
-          </div>
+    <footer className="ftr" id="contact" data-progress="enter">
+      <div className="wrap ftr-top">
+        <div>
+          <h2 className="ftr-title" data-reveal="mask">Got a station to brand or an event to capture?</h2>
+          <p className="ftr-lead" data-reveal="rise">Drop us a line and we’ll get back to you. Real people, no ticket numbers.</p>
+          <ol className="ftr-steps" data-stagger="rise">
+            <li><b>You reach out.</b> A short e-mail about your station, event or idea is enough.</li>
+            <li><b>We think along.</b> We reply with honest advice and a clear next step.</li>
+            <li><b>We get to work.</b> Once it clicks, we turn the plan into sound and images.</li>
+          </ol>
         </div>
-        <div dangerouslySetInnerHTML={{ __html: pattern }} />
-        <div className="linkbar">
-          <a href={`mailto:${site.email}`}><span>General enquiries</span><span aria-hidden="true">↗</span></a>
-          <Link href="/audio-branding"><span>Audio &amp; imaging</span><span aria-hidden="true">↗</span></Link>
-          <Link href="/photography"><span>Photography</span><span aria-hidden="true">↗</span></Link>
-          <span><span>KVK {site.kvk}</span></span>
+        <a className="rec" href={`mailto:${site.email}`} aria-label={`Send an e-mail to ${site.email}`}>
+          <svg viewBox="0 0 300 300" className="rec-ring" aria-hidden="true">
+            <defs><path id="ring" d="M150 150 m-118 0 a118 118 0 1 1 236 0 a118 118 0 1 1 -236 0" /></defs>
+            <text><textPath href="#ring">{RING}{RING}</textPath></text>
+          </svg>
+          <span className="rec-btn" aria-hidden="true"><i /></span>
+          <span className="rec-label">Send an e-mail</span>
+        </a>
+      </div>
+      <div className="wrap ftr-grid">
+        <div>
+          <p className="ftr-h">What we do</p>
+          <ul>{disciplines.map((d) => <li key={d.slug}><Link className="ul" href={`/${d.slug}`}>{d.name}</Link></li>)}<li><Link className="ul" href="/work">Selected work</Link></li></ul>
         </div>
-      </footer>
-      <nav className="sitemap" aria-label="Footer">
-        {disciplines.map((d) => <Link key={d.slug} href={`/${d.slug}`}>{d.name}</Link>)}
-        <Link href="/work">Selected work</Link>
-        <a href={site.koodhUrl}>Koodh: websites, Microsoft 365 and networks</a>
-        <span>Based in {site.base}, working across the Netherlands and Belgium</span>
-      </nav>
-    </>
+        <div>
+          <p className="ftr-h">Contact</p>
+          <ul><li><a className="ul" href={`mailto:${site.email}`}>{site.email}</a></li><li>Based in {site.base}, working across the Netherlands and Belgium</li></ul>
+        </div>
+        <div>
+          <p className="ftr-h">Part of Koodh</p>
+          <ul><li><a className="ul" href={site.koodhUrl}>Koodh: websites, Microsoft 365 and networks</a></li></ul>
+        </div>
+      </div>
+      <p className="wrap ftr-legal">© {new Date().getFullYear()} Koodh Media Group · {site.tagline} · KVK {site.kvk}</p>
+    </footer>
   );
 }

@@ -20,6 +20,7 @@ export type Banner = {
   points: string[];
   visual: Visual;
   cta: string;
+  length: string;
 };
 
 export type Discipline = {
@@ -48,6 +49,7 @@ export const disciplines: Discipline[] = [
       {
         kicker: "Audio & imaging",
         title: "Sweepers & promos",
+        length: "0:04",
         what: "The voice of your station between the songs.",
         text: "Sweepers, station IDs and promos that tell listeners straight away where they are, and build excitement for the shows and events coming up.",
         points: ["Sweepers and station IDs", "Promos and trailers", "Show elements", "Made around your format"],
@@ -57,6 +59,7 @@ export const disciplines: Discipline[] = [
       {
         kicker: "Audio & imaging",
         title: "Jingles & beds",
+        length: "0:30",
         what: "Original music that fits your station.",
         text: "Energetic jingles and subtle music beds, written around your station and made to sit right under your presenters. We sit down with you a few times along the way, so the sound really fits your brand.",
         points: ["Original jingles", "Radio and music beds", "Imaging packages", "Written with you"],
@@ -79,6 +82,7 @@ export const disciplines: Discipline[] = [
       {
         kicker: "Photography",
         title: "Event & festival photography",
+        length: "1/500",
         what: "The energy of the stage, in one frame.",
         text: "From the front of the stage to the middle of the crowd. We know how to work with tough stage lighting and fast movement, and we deliver edited highlights quickly, so you can post while the moment is still hot.",
         points: ["Festivals and concerts", "Live events and companies", "Backstage and on-stage portraits", "Fast delivery"],
@@ -88,6 +92,7 @@ export const disciplines: Discipline[] = [
       {
         kicker: "Aerial",
         title: "Drone photography & video",
+        length: "4K60",
         what: "Your event or location, seen from above.",
         text: "Chiel flies the drone and films or photographs your festival site, building or landscape from the air. We check the location beforehand and plan the route, so the shots are stable and safe.",
         points: ["Aerial photos", "Aerial video", "Location checked first", "Edited and delivered"],
@@ -99,10 +104,10 @@ export const disciplines: Discipline[] = [
 ];
 
 export const clients = [
-  { name: "UpLite", logo: "/img/ui/b09359f0.png", h: 30 },
-  { name: "GRK", logo: "/img/ui/7a49e623.png", h: 58 },
-  { name: "OVB Congres", logo: "/img/ui/07495cc8.png", h: 22 },
-  { name: "TOP", logo: "/img/ui/600f3906.png", h: 58 },
+  { name: "UpLite", logo: "/img/clients/uplite.png", h: 30 },
+  { name: "GRK", logo: "/img/clients/grk.png", h: 58 },
+  { name: "OVB Congres", logo: "/img/clients/ovb-congres.png", h: 22 },
+  { name: "TOP", logo: "/img/clients/top.png", h: 58 },
 ];
 
 export const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;

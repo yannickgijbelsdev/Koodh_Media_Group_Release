@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import AudioPlayers from "@/components/AudioPlayers";
-import { PageHead } from "@/components/Blocks";
+import Words from "@/components/Words";
 import JsonLd from "@/components/JsonLd";
 import { getArticle, getNews, isSafeImage, plainText } from "@/lib/clara";
 import { cleanArticleHtml } from "@/lib/sanitize";
@@ -59,25 +59,24 @@ export default async function ArticlePage({ params }: Props) {
           author: { "@type": "Organization", name: site.name, url: site.url },
         }}
       />
+      <span className="read-bar" aria-hidden="true" />
       <article className="article">
-        <PageHead crumbs={[{ href: "/", label: "Home" }, { href: "/work", label: "Work" }]} title={a.title} small seed={a.title.length}>
-          {tags.length > 0 && <ul className="tags" data-reveal="up">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-        </PageHead>
-        <section>
-          <div className="wrap art">
-            {isSafeImage(a.image_url) && (
-              <figure data-reveal="tilt">
-                <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 860px) 100vw, 820px" />
-                {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
-              </figure>
-            )}
-            <div className="body" id="art-body" data-reveal="up" dangerouslySetInnerHTML={{ __html: body }} />
-            <AudioPlayers target="art-body" />
-            <p className="art-foot">
-              <Link className="news-all" href="/work">More work →</Link>
-            </p>
-          </div>
-        </section>
+        <header className="art-head wrap">
+          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/work">Work</Link></nav>
+          <h1><Words text={a.title} /></h1>
+          {tags.length > 0 && <ul className="tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+        </header>
+        {isSafeImage(a.image_url) && (
+          <figure className="art-figure">
+            <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 1180px) 100vw, 1180px" />
+            {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
+          </figure>
+        )}
+        <div className="art-body">
+          <div id="art-body" dangerouslySetInnerHTML={{ __html: body }} />
+          <AudioPlayers target="art-body" />
+          <p className="art-foot"><Link className="ul" href="/work">More work</Link></p>
+        </div>
       </article>
     </>
   );
