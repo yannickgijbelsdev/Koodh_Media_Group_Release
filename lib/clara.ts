@@ -78,3 +78,10 @@ export function plainText(html: string, max = 160) {
     .trim();
   return t.length > max ? t.slice(0, max - 1).replace(/\s\S*$/, "") + "…" : t;
 }
+
+/** First audio fragment (an mp3 on Clara's storage) in an article, for a play button. */
+export async function getFirstAudio(slug: string): Promise<string | null> {
+  const a = await getArticle(slug);
+  const m = a?.body?.match(/<(?:audio|source)[^>]+src="(https:\/\/nbg1\.your-objectstorage\.com\/[^"]+\.mp3)"/i);
+  return m ? m[1] : null;
+}

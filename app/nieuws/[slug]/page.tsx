@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import AudioPlayers from "@/components/AudioPlayers";
-import Words from "@/components/Words";
 import JsonLd from "@/components/JsonLd";
 import { getArticle, getNews, isSafeImage, plainText } from "@/lib/clara";
 import { cleanArticleHtml } from "@/lib/sanitize";
@@ -59,23 +58,24 @@ export default async function ArticlePage({ params }: Props) {
           author: { "@type": "Organization", name: site.name, url: site.url },
         }}
       />
-      <span className="read-bar" aria-hidden="true" />
-      <article className="article">
-        <header className="art-head wrap">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/work">Work</Link></nav>
-          <h1><Words text={a.title} /></h1>
-          {tags.length > 0 && <ul className="tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+      <article>
+        <header className="phead">
+          <div className="wrap">
+            <p className="crumbs"><Link href="/">Home</Link> / <Link href="/work">Work</Link></p>
+            <h1 style={{ fontSize: "clamp(38px, 5.4vw, 84px)", maxWidth: "20ch" }}>{a.title.replace(" - ", " – ")}</h1>
+            {tags.length > 0 && <ul className="tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+          </div>
         </header>
         {isSafeImage(a.image_url) && (
           <figure className="art-figure">
-            <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 1180px) 100vw, 1180px" />
+            <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 1200px) 100vw, 1200px" />
             {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
           </figure>
         )}
         <div className="art-body">
           <div id="art-body" dangerouslySetInnerHTML={{ __html: body }} />
           <AudioPlayers target="art-body" />
-          <p className="art-foot"><Link className="ul" href="/work">More work</Link></p>
+          <p className="art-foot"><Link href="/work">More work</Link></p>
         </div>
       </article>
     </>

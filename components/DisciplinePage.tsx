@@ -1,52 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "./JsonLd";
-import Words from "./Words";
 import { disciplines, mailto, site, type Discipline } from "@/lib/site";
 import { isSafeImage } from "@/lib/clara";
 import { getWork, localPhoto } from "@/lib/work";
 
-const FADERS = [
-  { l: "VO", v: 0.82 }, { l: "MUS", v: 0.55 }, { l: "FX", v: 0.7 }, { l: "BED", v: 0.38 }, { l: "MST", v: 0.9 },
-];
-const SHEET = [
-  "/img/photos/festival-stage.webp", "/img/photos/genk-on-stage.webp", "/img/photos/stage-silhouette.webp",
-  "/img/photos/uplite.webp", "/img/photos/ovb-studio.webp", "/img/photos/grk-studio.webp",
-  "/img/photos/genk-on-stage.webp", "/img/photos/festival-stage.webp", "/img/photos/stage-silhouette.webp",
-];
-
-function Art({ kind, i }: { kind: string; i: number }) {
-  if (kind === "sweepers" || kind === "jingles") {
-    return (
-      <div className="block-art" data-reveal="on" aria-hidden="true">
-        <div className="mixer">
-          {FADERS.map((f, k) => (
-            <div key={f.l} style={{ ["--i" as string]: k, ["--v" as string]: kind === "jingles" ? 1 - f.v * 0.6 : f.v }}>
-              <span className="knob" /><small>{f.l}</small>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-  const offset = kind === "drone" ? 3 : 0;
-  return (
-    <div className="block-art" data-reveal="on" aria-hidden="true">
-      <div className="sheet">
-        {SHEET.map((src, k) => (
-          <span key={k} style={{ ["--i" as string]: k }}>
-            <Image src={SHEET[(k + offset + i) % SHEET.length]} alt="" fill sizes="(max-width: 860px) 33vw, 16vw" />
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default async function DisciplinePage({ d }: { d: Discipline }) {
   const work = (await getWork()).slice(0, 4);
   const other = disciplines.find((x) => x.slug !== d.slug)!;
-  const audio = d.slug === "audio-branding";
 
   return (
     <>
@@ -62,69 +23,60 @@ export default async function DisciplinePage({ d }: { d: Discipline }) {
           ],
         }}
       />
-      <section className="phero">
-        <div className="bg">
-          <Image src={audio ? "/img/photos/grk-studio.webp" : "/img/photos/festival-stage.webp"} alt="" fill priority sizes="100vw" />
-          {!audio && <div className="viewfinder"><i /><i /><i /><i /><b /><span>1/500 · f/2.8 · ISO 3200</span></div>}
-        </div>
-        {audio && (
-          <svg className="scope" viewBox="0 0 560 160" aria-hidden="true">
-            <defs><linearGradient id="scopeGrad" x1="0" x2="1"><stop offset="0" stopColor="#B99CFF" /><stop offset="1" stopColor="#FF6A4D" /></linearGradient></defs>
-            <path className="scope-wave" d="M0 80 Q 20 20 40 80 T 80 80 T 120 80 T 160 80 T 200 80 T 240 80 T 280 80 T 320 80 T 360 80 T 400 80 T 440 80 T 480 80 T 520 80 T 560 80 T 600 80 T 640 80" />
-          </svg>
-        )}
+      <section className="phead">
         <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / {d.name}</nav>
-          <h1><Words text={d.seoTitle} /></h1>
+          <p className="crumbs"><Link href="/">Home</Link> / {d.name}</p>
+          <h1>{d.seoTitle}</h1>
           <p className="lead">{d.intro}</p>
-          <div className="actions">
-            <a className="btn btn-grad" href={mailto(d.name)}>{d.banners[0].cta}</a>
-            <a className="btn btn-ghost" href="#work">See the work</a>
-          </div>
-          <p className="chips">{d.tools.map((t) => <span key={t}>{t}</span>)}</p>
+          <p className="links"><a href={mailto(d.name)}>{d.banners[0].cta}</a><a href="#work">See the work</a></p>
         </div>
       </section>
 
-      <section className="wrap blocks" aria-label={`What ${d.name.toLowerCase()} covers`}>
-        {d.banners.map((b, i) => (
-          <article className="block" key={b.title}>
-            <Art kind={b.visual} i={i} />
+      <section className="opener" data-progress="view" aria-hidden="true">
+        <div className="opener-stick"><div className="opener-img"><Image src={d.photo} alt="" fill sizes="100vw" priority /></div></div>
+      </section>
+
+      <section className="wrap blocks">
+        {d.banners.map((b) => (
+          <article className="block" key={b.title} data-reveal="fade">
             <div>
-              <h2 data-reveal="mask">{b.title}</h2>
-              <p className="what" data-reveal="rise">{b.what}</p>
-              <p className="txt" data-reveal="rise">{b.text}</p>
-              <ul data-stagger="pop">{b.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              <a className="btn btn-light" href={mailto(b.title)}>{b.cta}</a>
+              <h2>{b.title}</h2>
+              <p className="what">{b.what}</p>
+            </div>
+            <div>
+              <p className="txt">{b.text}</p>
+              <ul>{b.points.map((p) => <li key={p}>{p}</li>)}</ul>
+              <a href={mailto(b.title)}>{b.cta}</a>
             </div>
           </article>
         ))}
+        <p className="tools-line" style={{ color: "var(--ink-2)", paddingBottom: 40 }}>We work with {d.tools.join(", ")}.</p>
       </section>
 
-      <section className="grid-work" id="work" aria-labelledby="work-h">
+      <section className="list" id="work">
         <div className="wrap">
-          <h2 id="work-h" data-reveal="mask">Recent work</h2>
-          <div className="frames">
-            {work.map((w, i) => {
+          <h2 style={{ fontSize: "clamp(30px, 3vw, 44px)", marginBottom: 26 }}>Recent work</h2>
+          <ul>
+            {work.map((w) => {
               const src = isSafeImage(w.image_url) ? w.image_url : localPhoto[w.slug];
               return (
-                <Link className="frame" key={w.id} href={`/nieuws/${w.slug}`} data-reveal="develop" style={{ ["--i" as string]: i }}>
-                  <span className="frame-img">{src ? <Image src={src} alt="" fill sizes="(max-width: 760px) 100vw, 46vw" /> : null}</span>
-                  <span className="frame-meta"><span>{String(i + 1).padStart(2, "0")}A</span><span>KMG</span></span>
-                  <span className="frame-title">{w.title}</span>
-                </Link>
+                <li key={w.id} data-reveal="fade">
+                  <Link href={`/nieuws/${w.slug}`}>
+                    <span className="thumb">{src ? <Image src={src} alt="" fill sizes="220px" /> : null}</span>
+                    <h3>{w.title.replace(" - ", " – ")}</h3>
+                    <span />
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </section>
 
-      <section className="other">
+      <section className="rel">
         <div className="wrap">
-          <Link href={`/${other.slug}`}>
-            <small>We also do</small>
-            <strong>{other.name}</strong>
-            <span>{other.line}</span>
-          </Link>
+          <h2>We also do</h2>
+          <ul><li><Link href={`/${other.slug}`}><strong>{other.name}</strong><span>{other.line}</span></Link></li></ul>
         </div>
       </section>
     </>

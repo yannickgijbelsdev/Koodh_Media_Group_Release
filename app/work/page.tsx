@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import Words from "@/components/Words";
 import { isSafeImage } from "@/lib/clara";
 import { getWork, localPhoto } from "@/lib/work";
 
@@ -17,24 +16,29 @@ export default async function WorkPage() {
   const work = await getWork();
   return (
     <>
-      <section className="art-head">
+      <section className="phead">
         <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / Work</nav>
-          <h1><Words text="Recent work" /></h1>
+          <p className="crumbs"><Link href="/">Home</Link> / Work</p>
+          <h1>Selected work</h1>
+          <p className="lead">On-air branding for radio stations and photography from festivals and live events.</p>
         </div>
       </section>
-      <section className="grid-work">
-        <div className="wrap frames">
-          {work.map((w, i) => {
-            const src = isSafeImage(w.image_url) ? w.image_url : localPhoto[w.slug];
-            return (
-              <Link className="frame" key={w.id} href={`/nieuws/${w.slug}`} data-reveal="develop" style={{ ["--i" as string]: i }}>
-                <span className="frame-img">{src ? <Image src={src} alt="" fill sizes="(max-width: 760px) 100vw, 46vw" priority={i < 2} /> : null}</span>
-                <span className="frame-meta"><span>{String(i + 1).padStart(2, "0")}A</span><span>KMG</span></span>
-                <span className="frame-title">{w.title}</span>
-              </Link>
-            );
-          })}
+      <section className="list">
+        <div className="wrap">
+          <ul>
+            {work.map((w, i) => {
+              const src = isSafeImage(w.image_url) ? w.image_url : localPhoto[w.slug];
+              return (
+                <li key={w.id} data-reveal="fade">
+                  <Link href={`/nieuws/${w.slug}`}>
+                    <span className="thumb">{src ? <Image src={src} alt="" fill sizes="220px" priority={i < 3} /> : null}</span>
+                    <h3>{w.title.replace(" - ", " – ")}</h3>
+                    <span />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
     </>
