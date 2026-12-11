@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: d.seoTitle,
   description: d.seoDescription,
   alternates: { canonical: "/photography" },
-  openGraph: { title: d.seoTitle, description: d.seoDescription, url: "/photography", images: [{ url: d.photo.src, alt: d.photo.alt }] },
+  openGraph: { title: d.seoTitle, description: d.seoDescription, url: "/photography" },
 };
 
 export default function Page() {

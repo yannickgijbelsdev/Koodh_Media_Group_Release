@@ -9,10 +9,10 @@ const fallbackWork: ClaraItem[] = [
 ];
 
 export const localPhoto: Record<string, string> = {
-  "grk-summer-onair-branding": "/img/work/grk-studio.webp",
-  "uplite-onair-branding": "/img/work/uplite.webp",
-  "ovb-congres-audio-branding": "/img/work/ovb-studio.webp",
-  "genk-on-stage-festival": "/img/work/genk-on-stage.webp",
+  "grk-summer-onair-branding": "/img/ui/1f60392c.webp",
+  "uplite-onair-branding": "/img/ui/82434971.webp",
+  "ovb-congres-audio-branding": "/img/ui/6cb0a124.webp",
+  "genk-on-stage-festival": "/img/ui/c8a85d8c.webp",
 };
 
 export async function getWork() {

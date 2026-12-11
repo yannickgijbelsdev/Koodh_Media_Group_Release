@@ -1,122 +1,114 @@
-import Image from "next/image";
 import Link from "next/link";
-import WorkCard from "@/components/WorkCard";
-import { getWork, localPhoto } from "@/lib/work";
-import { clients, site } from "@/lib/site";
+import { Arrow, Eyebrow, ServiceBanner, WorkStack } from "@/components/Blocks";
+import HeroStory from "@/components/motion/HeroStory";
+import Tunnel from "@/components/motion/Tunnel";
+import { getWork } from "@/lib/work";
+import { heroPills } from "@/lib/visuals";
+import { clients, disciplines } from "@/lib/site";
 
 export const revalidate = 60;
 
-const BARS = [18, 42, 30, 64, 52, 80, 38, 70, 94, 60, 44, 76, 100, 58, 36, 72, 48, 88, 62, 40, 54, 30, 66, 46, 24, 50, 34, 20];
+const STORY =
+  "We start by listening. We get to know your station, your event and the feeling you want your audience to have. From there we shape a sound and a look that are yours alone.";
 
 export default async function Home() {
-  const work = (await getWork()).slice(0, 3);
+  const work = (await getWork()).slice(0, 4);
+  const words = STORY.split(/\s+/);
+  let n = 0;
 
   return (
     <>
-      <section className="hero">
+      <HeroStory words={words.length}>
+        <header className="hero">
+          <Tunnel n={34} seed={11} id="hero" />
+          <div className="layer a">
+            <div>
+              <h1>Creating new<br />experiences</h1>
+              <p className="sub">
+                Koodh Media Group makes audio branding for radio and photographs festivals and live events, from the
+                stage and from the air. We help stations and events sound and look unforgettable.
+              </p>
+              <div dangerouslySetInnerHTML={{ __html: heroPills }} />
+              <div className="actions">
+                <a className="btn white" href="#contact">Let’s talk <Arrow /></a>
+                <a className="btn glass" href="#work">See our work</a>
+              </div>
+            </div>
+          </div>
+          <div className="layer b">
+            <p className="say">
+              {words.map((w, i) => <span key={i} style={{ ["--i" as string]: i }}>{w} </span>)}
+            </p>
+            <div className="tag">
+              <Eyebrow>How we work</Eyebrow>
+              <div className="big">Made to<br />remember.</div>
+            </div>
+          </div>
+          <div className="hero-foot"><span /><span className="scrollhint"><i />Scroll</span></div>
+        </header>
+      </HeroStory>
+
+      <section className="trust" aria-labelledby="trust-h">
         <div className="wrap">
-          <h1>We give radio stations their sound and capture live events as they felt.</h1>
-          <p className="lead">
-            Koodh Media Group makes jingles, sweepers and promos for radio, and photographs festivals,
-            concerts and events, from the front of the stage and from the air.
+          <div className="trust-in" data-reveal="tilt">
+            <div className="trust-t">
+              <Eyebrow>Trusted by</Eyebrow>
+              <h2 id="trust-h" className="h3">Radio stations and events that trust our sound and images</h2>
+              <p>From on-air branding for regional radio to photography on festival stages.</p>
+            </div>
+            <div className="trust-l four" data-stagger="scale">
+              {clients.map((c) => (
+                <figure key={c.name}><img src={c.logo} alt={c.name} style={{ height: c.h }} loading="lazy" /></figure>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="work" style={{ paddingBottom: "clamp(40px,6vw,80px)" }} aria-labelledby="work-h">
+        <div className="wrap head">
+          <div data-reveal="clip"><Eyebrow>Selected work</Eyebrow><h2 id="work-h">Our recent <em>work.</em></h2></div>
+          <p className="lead" data-reveal="blur">
+            Real audio branding and photography for radio stations, festivals and live events across the Netherlands and Belgium.{" "}
+            <Link className="news-all" href="/work">All work →</Link>
           </p>
         </div>
-
-        <div className="wrap doors">
-          <Link href="/audio-branding" className="door door-sound">
-            <Image src="/img/work/ovb-studio.webp" alt="" fill priority sizes="(max-width: 860px) 100vw, 50vw" />
-            <span className="door-shade" aria-hidden="true" />
-            <span className="wave" aria-hidden="true">
-              {BARS.map((h, i) => (
-                <i key={i} style={{ height: `${h}%`, animationDelay: `${(i % 7) * -0.17}s` }} />
-              ))}
-            </span>
-            <span className="door-text">
-              <span className="door-kind">Sound</span>
-              <span className="door-name">Audio branding</span>
-              <span className="door-line">Jingles, sweepers, station IDs and promos</span>
-            </span>
-          </Link>
-          <Link href="/photography" className="door door-image">
-            <Image src="/img/work/festival-stage.webp" alt="" fill priority sizes="(max-width: 860px) 100vw, 50vw" />
-            <span className="door-shade" aria-hidden="true" />
-            <span className="door-text">
-              <span className="door-kind">Images</span>
-              <span className="door-name">Event photography</span>
-              <span className="door-line">Festivals, concerts, live events and drone</span>
-            </span>
-          </Link>
-        </div>
-
-        <div className="wrap trust" aria-label="Clients">
-          <p>Trusted by radio stations and events</p>
-          <ul>
-            {clients.map((c) => (
-              <li key={c.name}>
-                <Image src={c.logo} alt={c.name} width={c.w} height={c.h} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <WorkStack items={work} />
       </section>
 
-      <section className="sec" aria-labelledby="work-h">
+      <section id="services" style={{ paddingTop: 0 }} aria-labelledby="services-h">
         <div className="wrap">
-          <div className="sec-head">
-            <h2 id="work-h">Recent work</h2>
-            <Link className="link" href="/work">All work</Link>
+          <div className="head">
+            <div data-reveal="left"><Eyebrow>What we do</Eyebrow><h2 id="services-h">Sound and <em>images.</em></h2></div>
+            <p className="lead" data-reveal="right">
+              Two things, done with the same passion: we give radio stations and brands a signature sound, and we capture live events and people in striking images.
+            </p>
           </div>
-          <div className="work-grid">
-            {work.map((w, i) => (
-              <WorkCard key={w.id} item={w} large={i === 0} fallback={localPhoto[w.slug]} />
-            ))}
-          </div>
+        </div>
+        <div className="svstack">
+          {disciplines.flatMap((d) => d.banners.map((b) => <ServiceBanner key={b.title} b={b} d={d} i={n++} />))}
         </div>
       </section>
 
-      <section className="sec sec-alt" aria-labelledby="how-h">
-        <div className="wrap split">
-          <div>
-            <h2 id="how-h">How a project goes</h2>
-            <p className="lead">
-              Whether it’s a full imaging package or a weekend of festival photos: we work fast, stay on brand
-              and deliver on time, so you can focus on the show.
+      <section className="about" id="about" aria-labelledby="about-h">
+        <div className="wrap">
+          <div className="head">
+            <div data-reveal="left"><Eyebrow>What we stand for</Eyebrow><h2 id="about-h">Sound that fits, <em>images that stay.</em></h2></div>
+            <p className="lead" data-reveal="right">
+              Whether it’s a full imaging pack, a set of jingles or a weekend of festival photography, we work fast, stay on brand and deliver on time, so you can focus on the show.
             </p>
           </div>
-          <ol className="steps">
-            <li>
-              <h3>You reach out</h3>
-              <p>A short e-mail about your station, event or idea is enough.</p>
-            </li>
-            <li>
-              <h3>We think along</h3>
-              <p>We reply with honest advice, a quote and a clear next step.</p>
-            </li>
-            <li>
-              <h3>We make it</h3>
-              <p>We write, record and mix your sound, or shoot and edit your event, and check in with you along the way.</p>
-            </li>
-            <li>
-              <h3>You get it on time</h3>
-              <p>Audio ready for air and edited photos ready to share while the moment is still fresh.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="about-h">
-        <div className="wrap split">
-          <h2 id="about-h">Sound that fits, images that stay</h2>
-          <div>
-            <p className="lead">
-              We’re a small team from {site.base}, working for radio stations, festivals and live events across the
-              Netherlands and Belgium. We make your jingle, promo or sweeper as if we were part of your team.
-            </p>
-            <dl className="facts">
-              <div><dt>Jingles and sweepers produced</dt><dd>150+</dd></div>
-              <div><dt>Event and festival shots</dt><dd>3000+</dd></div>
-              <div><dt>Years in audio and photography</dt><dd>15+</dd></div>
-            </dl>
+          <div className="stats" data-stagger="scale">
+            <div><strong data-count="150" data-suffix="+">150+</strong><span>Jingles &amp; sweepers produced</span></div>
+            <div><strong data-count="3000" data-suffix="+">3000+</strong><span>Event &amp; festival shots</span></div>
+            <div><strong data-count="2">2</strong><span>Countries, NL &amp; BE</span></div>
+            <div><strong data-count="15" data-suffix="+">15+</strong><span>Years in audio branding &amp; photography</span></div>
+          </div>
+          <div className="vals four" data-stagger="up">
+            <div><small>01</small><h3 className="h4">Made to remember</h3><span>Every moment gets a sound that fits and an image that fits.</span></div>
+            <div><small>02</small><h3 className="h4">We fit your brand</h3><span>We make your jingle, promo or sweeper as if we were part of your team.</span></div>
+            <div><small>03</small><h3 className="h4">Bringing the energy</h3><span>We live for the perfect hit, something you’ve never seen or heard quite like this before.</span></div>
+            <div><small>04</small><h3 className="h4">Always on time</h3><span>You want to tell the story right after it happens. We make sure the photos and the audio are ready when you need them.</span></div>
           </div>
         </div>
       </section>

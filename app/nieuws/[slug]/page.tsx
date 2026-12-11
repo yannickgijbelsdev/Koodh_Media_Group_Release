@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import AudioPlayers from "@/components/AudioPlayers";
+import { PageHead } from "@/components/Blocks";
 import JsonLd from "@/components/JsonLd";
 import { getArticle, getNews, isSafeImage, plainText } from "@/lib/clara";
 import { cleanArticleHtml } from "@/lib/sanitize";
@@ -59,30 +60,24 @@ export default async function ArticlePage({ params }: Props) {
         }}
       />
       <article className="article">
-        <header className="page-hero">
-          <div className="wrap narrow">
-            <nav className="crumbs" aria-label="Breadcrumb">
-              <Link href="/">Home</Link> <span aria-hidden="true">/</span> <Link href="/work">Work</Link>
-            </nav>
-            <h1>{a.title}</h1>
-            {tags.length > 0 && <ul className="tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-          </div>
-        </header>
-        <div className="sec">
-          <div className="wrap narrow">
+        <PageHead crumbs={[{ href: "/", label: "Home" }, { href: "/work", label: "Work" }]} title={a.title} small seed={a.title.length}>
+          {tags.length > 0 && <ul className="tags" data-reveal="up">{tags.map((t) => <li key={t}>{t}</li>)}</ul>}
+        </PageHead>
+        <section>
+          <div className="wrap art">
             {isSafeImage(a.image_url) && (
-              <figure className="art-hero">
-                <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 860px) 100vw, 800px" />
+              <figure data-reveal="tilt">
+                <Image src={a.image_url} alt={a.title} width={1600} height={1000} priority sizes="(max-width: 860px) 100vw, 820px" />
                 {caption && <figcaption dangerouslySetInnerHTML={{ __html: caption }} />}
               </figure>
             )}
-            <div className="prose art-body" id="art-body" dangerouslySetInnerHTML={{ __html: body }} />
+            <div className="body" id="art-body" data-reveal="up" dangerouslySetInnerHTML={{ __html: body }} />
             <AudioPlayers target="art-body" />
             <p className="art-foot">
-              <Link className="link" href="/work">More work</Link>
+              <Link className="news-all" href="/work">More work →</Link>
             </p>
           </div>
-        </div>
+        </section>
       </article>
     </>
   );

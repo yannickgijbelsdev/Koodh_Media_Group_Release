@@ -1,9 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Arrow, Eyebrow, PageHead, ServiceBanner, WorkStack } from "./Blocks";
 import JsonLd from "./JsonLd";
-import WorkCard from "./WorkCard";
 import { disciplines, mailto, site, type Discipline } from "@/lib/site";
-import { getWork, localPhoto } from "@/lib/work";
+import { getWork } from "@/lib/work";
 
 export default async function DisciplinePage({ d }: { d: Discipline }) {
   const work = (await getWork()).slice(0, 3);
@@ -26,56 +25,36 @@ export default async function DisciplinePage({ d }: { d: Discipline }) {
           ],
         }}
       />
-      <section className="page-hero has-photo">
-        <Image src={d.photo.src} alt={d.photo.alt} fill priority sizes="100vw" />
-        <span className="ph-shade" aria-hidden="true" />
-        <div className="wrap">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> <span aria-hidden="true">/</span> <span>{d.name}</span></nav>
-          <h1>{d.seoTitle}</h1>
-          <p className="lead">{d.line}</p>
-          <div className="actions">
-            <a className="btn btn-grad" href={mailto(d.name)}>{d.cta}</a>
-          </div>
+      <PageHead crumbs={[{ href: "/", label: "Home" }, { label: d.name }]} title={d.seoTitle} lead={d.intro} seed={d.slug.length * 5}>
+        <div className="actions" data-reveal="scale">
+          <a className="btn white" href={mailto(d.name)}>{d.banners[0].cta} <Arrow /></a>
+          <a className="btn glass" href="#work">See the work</a>
+        </div>
+        <p className="chipline" data-reveal="up"><span>We work with</span>{d.tools.map((t) => <span key={t}>{t}</span>)}</p>
+      </PageHead>
+
+      <section aria-label={`What ${d.name.toLowerCase()} covers`}>
+        <div className="svstack">
+          {d.banners.map((b, i) => <ServiceBanner key={b.title} b={b} d={d} i={i} heading="h2" link={false} />)}
         </div>
       </section>
 
-      <section className="sec">
-        <div className="wrap split">
-          <div className="prose">
-            {d.intro.map((p) => <p key={p}>{p}</p>)}
-            <p className="tools"><span>We work with</span>{d.tools.map((t) => <span key={t} className="chip">{t}</span>)}</p>
-          </div>
-          <div className="offers">
-            {d.offers.map((o) => (
-              <div key={o.title} className="offer">
-                <h2>{o.title}</h2>
-                <p>{o.text}</p>
-                <ul>{o.points.map((p) => <li key={p}>{p}</li>)}</ul>
-              </div>
+      <section id="work" style={{ paddingTop: 0 }} aria-labelledby="work-h">
+        <div className="wrap head">
+          <div data-reveal="clip"><Eyebrow>Selected work</Eyebrow><h2 id="work-h">Recent <em>projects.</em></h2></div>
+          <p className="lead" data-reveal="blur"><Link className="news-all" href="/work">All work →</Link></p>
+        </div>
+        <WorkStack items={work} />
+      </section>
+
+      <section style={{ paddingTop: 0 }} aria-labelledby="other-h">
+        <div className="wrap">
+          <div className="head"><div data-reveal="left"><Eyebrow>We also do</Eyebrow><h2 id="other-h">{other.name}</h2></div></div>
+          <div className="related" data-stagger="scale">
+            {other.banners.map((b) => (
+              <Link key={b.title} href={`/${other.slug}`}><strong>{b.title}</strong><span>{b.what}</span></Link>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="sec sec-alt">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2>Recent work</h2>
-            <Link className="link" href="/work">All work</Link>
-          </div>
-          <div className="work-grid three">
-            {work.map((w) => <WorkCard key={w.id} item={w} fallback={localPhoto[w.slug]} />)}
-          </div>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap other">
-          <p>We also do</p>
-          <Link href={`/${other.slug}`}>
-            <strong>{other.name}</strong>
-            <span>{other.line}</span>
-          </Link>
         </div>
       </section>
     </>

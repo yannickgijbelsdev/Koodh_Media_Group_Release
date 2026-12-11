@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import WorkCard from "@/components/WorkCard";
-import { getWork, localPhoto } from "@/lib/work";
+import { PageHead, WorkStack } from "@/components/Blocks";
+import { getWork } from "@/lib/work";
 
 export const revalidate = 60;
 
@@ -14,19 +14,8 @@ export default async function WorkPage() {
   const work = await getWork();
   return (
     <>
-      <section className="page-hero">
-        <div className="wrap">
-          <h1>Selected work</h1>
-          <p className="lead">On-air branding for radio stations and photography from festivals and live events.</p>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="work-grid three">
-            {work.map((w) => <WorkCard key={w.id} item={w} fallback={localPhoto[w.slug]} />)}
-          </div>
-        </div>
-      </section>
+      <PageHead crumbs={[{ href: "/", label: "Home" }, { label: "Work" }]} title="Our recent work." lead="On-air branding for radio stations and photography from festivals and live events." small seed={13} />
+      <section aria-label="All projects"><WorkStack items={work} /></section>
     </>
   );
 }
