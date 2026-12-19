@@ -47,7 +47,7 @@ export default async function Layout({ children, params }: P & { children: React
           founder: site.founders.map((name) => ({ "@type": "Person", name })),
           areaServed: [{ "@type": "Country", name: "Netherlands" }, { "@type": "Country", name: "Belgium" }],
           sameAs: [site.koodhUrl],
-          hasOfferCatalog: { "@type": "OfferCatalog", name: site.name, itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name[lang], url: site.url + href(lang, `/#${s.id}`) } })) },
+          hasOfferCatalog: { "@type": "OfferCatalog", name: site.name, itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name[lang], url: site.url + href(lang, `/services/${s.slug}`) } })) },
         }} />
         <Header lang={lang} />
         <main id="main">{children}</main>

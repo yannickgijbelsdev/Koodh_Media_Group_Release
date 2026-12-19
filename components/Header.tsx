@@ -30,8 +30,8 @@ export default function Header({ lang }: { lang: Lang }) {
     return () => removeEventListener("keydown", onKey);
   }, []);
   const nav = [
-    { to: "/#diensten", label: ui.services[lang] },
-    { to: "/#werk", label: ui.work[lang] },
+    { to: "/services", label: ui.services[lang] },
+    { to: "/work", label: ui.work[lang] },
     { to: "/nieuws", label: ui.news[lang] },
   ];
   return (

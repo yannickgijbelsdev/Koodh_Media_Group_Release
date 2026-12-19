@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
+import { ServiceRows, WorkCards } from "@/components/MgBlocks";
 import Icon from "@/components/Icon";
 import Split from "@/components/Split";
 import { href } from "@/lib/i18n";
 import { getLang, meta, type LangProps } from "@/lib/page";
-import { services, site, work } from "@/lib/site";
+import { site } from "@/lib/site";
 
 const tx = {
   kicker: { en: "Audio branding for radio, photography and drone video of live events.", nl: "Audio branding voor radio, fotografie en dronebeelden van live-evenementen." },
@@ -16,7 +17,6 @@ const tx = {
   talk: { en: "Tell us about your project", nl: "Vertel ons over je project" },
   seeWork: { en: "See our work", nl: "Bekijk ons werk" },
   svcH: { en: "What we make", nl: "Wat we maken" },
-  ask: { en: "Ask about this", nl: "Vraag hiernaar" },
   workH: { en: "Where you heard and saw us", nl: "Waar je ons hoorde en zag" },
   workP: { en: "Radio stations and events that trust us with their sound and their images.", nl: "Radiozenders en evenementen die ons hun geluid en hun beelden toevertrouwen." },
   howH: { en: "How we work", nl: "Zo werken we" },
@@ -48,38 +48,19 @@ export default async function Home({ params }: LangProps) {
           <p className="hero-lead">{tx.lead[lang]}</p>
           <div className="hero-btns">
             <Link className="btn btn-light" href={href(lang, "/contact")}>{tx.talk[lang]}<span className="btn-ic"><Icon name="arrow" /></span></Link>
-            <a className="btn btn-calc" href={`${href(lang)}#werk`}>{tx.seeWork[lang]}</a>
+            <Link className="btn btn-calc" href={href(lang, "/work")}>{tx.seeWork[lang]}</Link>
           </div>
         </div>
       </section>
 
       <section className="wrap mg-svc" id="diensten">
         <Split text={tx.svcH[lang]} />
-        <ol>
-          {services.map((s) => (
-            <li key={s.id} id={s.id} data-in>
-              <div className="mg-ph"><Image src={photos[s.photo]} alt="" fill sizes="(max-width: 860px) 100vw, 50vw" /></div>
-              <div className="mg-txt">
-                <h3>{s.name[lang]}</h3>
-                <p className="lead">{s.text[lang]}</p>
-                <ul>{s.items.map((i) => <li key={i.en}>{i[lang]}</li>)}</ul>
-                <Link className="btn" href={href(lang, `/contact?topic=${s.id}`)}>{tx.ask[lang]}<span className="btn-ic"><Icon name="arrow" /></span></Link>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <ServiceRows lang={lang} />
       </section>
 
       <section className="wrap mg-work" id="werk">
         <div className="mg-work-h"><Split text={tx.workH[lang]} /><p className="lead">{tx.workP[lang]}</p></div>
-        <ul>
-          {work.map((w, i) => (
-            <li key={w.name} data-in style={{ ["--i" as string]: i }}>
-              <span className="mg-kind">{w.what[lang]}</span>
-              <b>{w.name}</b>
-            </li>
-          ))}
-        </ul>
+        <WorkCards lang={lang} />
       </section>
 
       <section className="wrap split">

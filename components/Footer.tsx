@@ -13,9 +13,9 @@ export default function Footer({ lang }: { lang: Lang }) {
           <p className="ftr-tag">Koodh Media Group</p>
           <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
         </div>
-        <ul>{services.map((s) => <li key={s.id}><Link href={href(lang, `/#${s.id}`)}>{s.name[lang]}</Link></li>)}</ul>
+        <ul>{services.map((s) => <li key={s.id}><Link href={href(lang, `/services/${s.slug}`)}>{s.name[lang]}</Link></li>)}</ul>
         <ul>
-          <li><Link href={href(lang, "/#werk")}>{ui.work[lang]}</Link></li>
+          <li><Link href={href(lang, "/work")}>{ui.work[lang]}</Link></li>
           <li><Link href={href(lang, "/nieuws")}>{ui.news[lang]}</Link></li>
           <li><Link href={href(lang, "/contact")}>{ui.contact[lang]}</Link></li>
         </ul>
