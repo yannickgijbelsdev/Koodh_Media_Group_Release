@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
     twitter: { card: "summary_large_image" },
   };
 }
-export const viewport: Viewport = { themeColor: "#0d1433", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#150625", width: "device-width", initialScale: 1 };
 
 export default async function Layout({ children, params }: P & { children: React.ReactNode }) {
   const { lang } = await params;

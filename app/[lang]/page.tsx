@@ -7,7 +7,7 @@ import Icon from "@/components/Icon";
 import Split from "@/components/Split";
 import { href } from "@/lib/i18n";
 import { getLang, meta, type LangProps } from "@/lib/page";
-import { services, site, trustedBy, work } from "@/lib/site";
+import { services, site, work } from "@/lib/site";
 
 const tx = {
   kicker: { en: "Audio branding for radio, photography and drone video of live events.", nl: "Audio branding voor radio, fotografie en dronebeelden van live-evenementen." },
@@ -18,7 +18,7 @@ const tx = {
   svcH: { en: "What we make", nl: "Wat we maken" },
   ask: { en: "Ask about this", nl: "Vraag hiernaar" },
   workH: { en: "Where you heard and saw us", nl: "Waar je ons hoorde en zag" },
-  trusted: { en: "Trusted by", nl: "Vertrouwd door" },
+  workP: { en: "Radio stations and events that trust us with their sound and their images.", nl: "Radiozenders en evenementen die ons hun geluid en hun beelden toevertrouwen." },
   howH: { en: "How we work", nl: "Zo werken we" },
   steps: [
     { h: { en: "You get in touch", nl: "Je neemt contact op" }, p: { en: "Tell us about your station or event: what, where and when.", nl: "Vertel over je zender of evenement: wat, waar en wanneer." } },
@@ -27,7 +27,7 @@ const tx = {
   ],
   tell: { en: "Tell us what you need", nl: "Vertel ons wat je nodig hebt" },
   koodhH: { en: "Need a website or software too?", nl: "Ook een website of software nodig?" },
-  koodhP: { en: "Our sister company Koodh builds websites and Clara, the software radio stations use for their site, shows and rundowns.", nl: "Ons zusterbedrijf Koodh bouwt websites en Clara, de software waarmee radiozenders hun site, programma’s en draaiboeken beheren." },
+  koodhP: { en: "Koodh Media Group is the sister company of Koodh. Koodh builds websites and Clara, the software radio stations use for their site, shows and rundowns.", nl: "Koodh Media Group is het zusterbedrijf van Koodh. Koodh bouwt websites en Clara, de software waarmee radiozenders hun site, programma’s en draaiboeken beheren." },
   koodhA: { en: "Go to Koodh", nl: "Naar Koodh" },
 };
 
@@ -70,10 +70,16 @@ export default async function Home({ params }: LangProps) {
         </ol>
       </section>
 
-      <section className="frame mg-work" id="werk">
-        <Split text={tx.workH[lang]} />
-        <ul>{work.map((w) => <li key={w.name} data-in><b>{w.name}</b><span>{w.what[lang]}</span></li>)}</ul>
-        <p className="mg-trust"><span>{tx.trusted[lang]}</span>{trustedBy.join(" · ")}</p>
+      <section className="wrap mg-work" id="werk">
+        <div className="mg-work-h"><Split text={tx.workH[lang]} /><p className="lead">{tx.workP[lang]}</p></div>
+        <ul>
+          {work.map((w, i) => (
+            <li key={w.name} data-in style={{ ["--i" as string]: i }}>
+              <span className="mg-kind">{w.what[lang]}</span>
+              <b>{w.name}</b>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="wrap split">

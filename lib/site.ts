@@ -56,4 +56,3 @@ export const work: { name: string; what: T }[] = [
   { name: "Genk On Stage 2026", what: { en: "Event", nl: "Evenement" } },
 ];
 
-export const trustedBy = ["UpLite", "GRK", "OVB Congres"];
