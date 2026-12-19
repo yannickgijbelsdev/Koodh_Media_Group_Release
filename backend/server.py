@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -68,6 +68,7 @@ async def get_status_checks():
 
 # Include the router in the main app
 import time
+from urllib.parse import quote
 import requests as _requests
 
 CLARA_API = "https://clr.koodh.com/api/news"
@@ -90,13 +91,18 @@ def news_homepagina():
 
 @api_router.get("/news/articles/{article_id}")
 def news_article(article_id: str):
-    return _proxy_news(f"articles/{article_id}")
+    # Encode the id so it stays one path segment on the Clara API (no "..", "?" or "#").
+    if not article_id.strip("."):
+        raise HTTPException(404, "Not found")
+    return _proxy_news(f"articles/{quote(article_id, safe='')}")
 
 app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    # No endpoint uses cookies or auth headers, so browsers never need to send credentials.
+    # With a '*' origin list Starlette would otherwise reflect any Origin together with credentials.
+    allow_credentials=False,
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
