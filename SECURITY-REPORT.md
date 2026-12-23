@@ -3,6 +3,8 @@
 **Repository:** `yannickgijbelsdev/Koodh_Media_Group_Release` (publiek) – gescand op commit `433fddc6a54930a049bf3acc9e7179c91e30f3c0`
 **Branch met fixes:** `security/pentest-2026-12-19-0338`
 
+**Bijgewerkt:** 23-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `433fddc`). Opnieuw gescand met gitleaks (werkboom en volledige historie, 0 treffers) en pip-audit (zelfde 18 adviezen in 4 pakketten). Nieuw: bevinding 8 (Info, build-tooling). Geen nieuwe code-fixes. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -58,6 +60,12 @@ Let op: `main` bevat nog de oude React/FastAPI-site. De branches `nextjs-rebrand
 - **Wat is het risico?** Geen gevonden. Het contactformulier heeft een rate limit per IP (laatste `X-Forwarded-For`-adres, correct achter nginx), een maximale grootte, een honeypot en filtert regeleinden uit de naam (geen header-injectie). CMS-HTML gaat server-side door `sanitize-html` met een strikte allowlist. `next.config.ts` zet CSP, HSTS, `X-Frame-Options`, `Referrer-Policy` en `Permissions-Policy`. De Docker-image draait als niet-root-gebruiker. `npm audit --omit=dev` op die lockfile: 0 meldingen.
 - **Fix:** geen. Deze branches vielen buiten de hoofdscope (alleen `main`) en zijn niet aangepast.
 
+### 8. [Info] Nieuwe domutils-adviezen in de build-tooling (react-scripts) – AANBEVELING (run 23-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1`); er staat geen lockfile in de repo, dus afgeleid uit de afhankelijkheden van `react-scripts 5.0.1`. Dat is dezelfde keten als in GRK, Noxdock en KDH_Clara_NEW, waar `yarn audit` het bevestigt. De bestaande `resolutions` (o.a. `**/postcss-svgo/svgo: 2.8.4`) brengen `domutils` niet boven 2.x.
+- **Wat is het risico?** Op 22-12-2026, na de vorige run, verschenen vijf nieuwe adviezen voor `domutils` tot en met 4.0.2: GHSA-42h4-gpjh-8xhf en GHSA-67qx-9g9r-35qr (hoog) en GHSA-pvqx-4ghw-x6gp, GHSA-5pwf-qwq7-cwxj en GHSA-f3vc-4w2g-4762 (middel). Het gaat telkens om veel CPU-gebruik of een stack overflow bij het verwerken van extreem diep geneste of brede HTML/XML. `domutils` komt hier alleen binnen via de build-keten van `react-scripts` (`svgo` → `css-select` en `html-webpack-plugin` → `pretty-error` → `renderkid` → `css-select`). Die code draait alleen tijdens `yarn build`/`yarn start` op de eigen SVG-, CSS- en HTML-bestanden van het project en zit niet in de bundle die bezoekers krijgen.
+- **Hoe zou een aanvaller dit gebruiken (concept):** alleen door een kwaadaardig, extreem genest SVG- of HTML-bestand in het project of in een dependency te krijgen, zodat de build vastloopt of crasht. Geen risico voor bezoekers of voor de draaiende app.
+- **Fix (aanbeveling):** de fix zit pas in `domutils` 4.1.0, een major-sprong ten opzichte van de 1.x/2.x die `css-select` hier verwacht. Een geforceerde `resolutions`-regel kan de build breken, dus niet toegepast. Neem dit mee in de geplande overstap van CRA/`react-scripts` naar Vite (zie bevinding 6).
+
 ## Build- en testresultaten (na de fix)
 - `python -m py_compile backend/server.py`: OK. Importcontrole met FastAPI TestClient (zonder database/netwerk): `/api/` → 200, `/api/news/articles/%2E%2E` → 404, CORS-preflight stuurt geen `Access-Control-Allow-Credentials` meer.
 - Er zijn geen unit-tests in de repo (`tests/` is leeg).
@@ -69,6 +77,7 @@ Let op: `main` bevat nog de oude React/FastAPI-site. De branches `nextjs-rebrand
 - Geen secrets om te roteren.
 - Beslissen welke branch live staat. Als de Next.js-site de productieversie is, kan de oude backend op `main` (inclusief `/api/status` en MongoDB) uit productie.
 - Aanbevelingen: `/api/status` verwijderen (bevinding 2), Python-pakketten opschonen (bevinding 5), cache begrenzen (bevinding 1).
+- Aanbeveling: nieuwe `domutils`-adviezen (bevinding 8) meenemen in een overstap naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
