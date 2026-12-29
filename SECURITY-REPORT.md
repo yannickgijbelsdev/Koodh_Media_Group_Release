@@ -7,6 +7,8 @@
 
 **Bijgewerkt:** 24-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `433fddc`). Opnieuw gescand met gitleaks (werkboom en volledige historie, geen nieuwe geheimen), pip-audit (zelfde adviezen als vorige run) en een audit van de frontend via een tijdelijke lockfile. Nieuw: bevinding 9 (Laag, axios), opgelost in deze branch. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
 
+**Bijgewerkt:** 29-12-2026 03:38 (volledige run) – `main` ongewijzigd sinds de vorige run (commit `433fddc`). Opnieuw gescand met gitleaks (werkboom en volledige historie van alle branches: geen nieuwe geheimen, alleen de bekende treffers) en pip-audit (geen nieuwe adviezen ten opzichte van de vorige run). Nieuw: **bevinding 10 (Info, aanbeveling)**. Geen nieuwe code-fixes, dus geen nieuwe build nodig. De samenvattingstabel hieronder telt de bevindingen van vóór deze update.
+
 ## Samenvatting
 | Ernst | Aantal | Opgelost in deze branch |
 |---|---|---|
@@ -74,6 +76,12 @@ Let op: `main` bevat nog de oude React/FastAPI-site. De branches `nextjs-rebrand
 - **Hoe zou een aanvaller dit gebruiken (concept):** alleen in combinatie met een apart prototype-pollution-lek in de pagina, en dan nog enkel om een scriptfout te veroorzaken. Geen toegang tot gegevens.
 - **Fix:** `axios` vastgezet op `1.22.0` (dezelfde versie die al in andere Koodh-repos draait; patch/minor-update, geen gedragswijziging). Na de fix meldt de audit geen axios-adviezen meer.
 
+### 10. [Info] Nieuw advies voor webpack-dev-middleware in de dev-server (react-scripts) – AANBEVELING (run 29-12-2026)
+- **Bestand:** `frontend/package.json` (`react-scripts 5.0.1` → `webpack-dev-server 4` → `webpack-dev-middleware 5.3.4`); vastgesteld met de versie die `react-scripts 5.0.1` vastlegt (een volledige `npm audit` lukte niet: de privé-pakketbron van Emergent is vanuit de testomgeving niet bereikbaar).
+- **Wat is het risico?** GHSA-g84c-rxfj-3j2c (hoog volgens de advisory): path traversal in webpack-dev-middleware vóór 7.4.6 als `publicPath` niet op een `/` eindigt. Dit pakket draait alleen tijdens `yarn start` (de lokale dev-server) en zit niet in de productiebuild die bezoekers krijgen. CRA zet `publicPath` standaard op `/`, dus de kwetsbare situatie doet zich hier normaal niet voor.
+- **Hoe zou een aanvaller dit gebruiken (concept):** iemand die de dev-server van een ontwikkelaar kan bereiken (bv. op hetzelfde netwerk) vraagt met een gemanipuleerd pad bestanden buiten de buildmap op. Niet van toepassing op productie.
+- **Fix (aanbeveling):** de fix zit pas in de 7.x-reeks, die niet samengaat met `webpack-dev-server 4` uit `react-scripts`. Een geforceerde `resolutions`-regel breekt de dev-server, dus niet toegepast. Meenemen in de overstap van CRA naar Vite; tot dan de dev-server niet op een publiek of gedeeld netwerk draaien.
+
 ## Build- en testresultaten (na de fix)
 - **Run 24-12-2026 (axios-fix):** frontend geïnstalleerd in een kopie (zonder de `@emergentbase`-devpakketten, die van een niet-bereikbaar domein komen), `CI=true craco build`: **Compiled successfully**. Geïnstalleerde axios-versie: 1.22.0. `yarn audit`: geen axios-meldingen meer.
 - `python -m py_compile backend/server.py`: OK. Importcontrole met FastAPI TestClient (zonder database/netwerk): `/api/` → 200, `/api/news/articles/%2E%2E` → 404, CORS-preflight stuurt geen `Access-Control-Allow-Credentials` meer.
@@ -87,6 +95,7 @@ Let op: `main` bevat nog de oude React/FastAPI-site. De branches `nextjs-rebrand
 - Beslissen welke branch live staat. Als de Next.js-site de productieversie is, kan de oude backend op `main` (inclusief `/api/status` en MongoDB) uit productie.
 - Aanbevelingen: `/api/status` verwijderen (bevinding 2), Python-pakketten opschonen (bevinding 5), cache begrenzen (bevinding 1).
 - Aanbeveling: nieuwe `domutils`-adviezen (bevinding 8) meenemen in een overstap naar Vite.
+- Aanbeveling (run 29-12-2026): het nieuwe webpack-dev-middleware-advies (GHSA-g84c-rxfj-3j2c) meenemen in de overstap van CRA/`react-scripts` naar Vite.
 
 ---
 ⚠️ Niet mergen of deployen zonder akkoord van Yannick.
